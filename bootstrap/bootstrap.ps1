@@ -57,4 +57,4 @@ if (Test-Path (Join-Path $TargetRepoPath ".git")) {
     Write-Host "No git repository detected; changes are staged locally."
 }
 
-Write-Host "Bootstrap completed successfully."
+Write-Host 'Bootstrap completed successfully.'
