@@ -1,0 +1,34 @@
+name: Policy Check
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  policy-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scan for prohibited commands
+        id: scan
+        run: |
+          prohibited=('npm install' 'npm run build' 'node_modules' 'dist' 'logs')
+          echo "Scanning changed files..."
+          # Get list of added/modified files in the commit range
+          git diff --name-only ${{ github.sha }} ${{ github.event.before }} > changed_files.txt || true
+          echo "Changed files:" && cat changed_files.txt
+          # Search for prohibited patterns in changed files
+          for pattern in "${prohibited[@]}"; do
+            echo "Checking for pattern: $pattern"
+            grep -R --line-number "$pattern" . && echo "Found prohibited pattern: $pattern" && exit 1 || true
+          done
+          echo "No prohibited commands found."
+
+      - name: Fail if prohibited commands detected
+        if: failure()
+        run: |
+          echo "::error ::Prohibited command detected. Please use the PowerShell/Bash automation scripts as defined in the Global AI Policy."
+          exit 1
